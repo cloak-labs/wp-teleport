@@ -38,11 +38,11 @@ changelog:
 brews:
   - name: wp-teleport
     directory: Formula
-    skip_upload: '{{ if .Env.HOMEBREW_TAP_TOKEN }}false{{ else }}true{{ end }}'
+    # The release workflow publishes the artifact in a separate, credentialed job.
+    skip_upload: true
     repository:
       owner: cloak-labs
       name: homebrew-tap
-      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
     homepage: https://github.com/cloak-labs/wp-teleport
     description: Fast WordPress database and file migrations over SSH
     license: MIT
