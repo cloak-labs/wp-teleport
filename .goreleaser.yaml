@@ -4,11 +4,11 @@ project_name: wp-teleport
 
 before:
   hooks:
-    - go mod tidy
+    - go mod tidy -diff
     - mkdir -p completions
-    - go run ./cmd/teleport completion bash > completions/teleport.bash
-    - go run ./cmd/teleport completion zsh > completions/teleport.zsh
-    - go run ./cmd/teleport completion fish > completions/teleport.fish
+    - sh -c 'go run ./cmd/teleport completion bash > completions/teleport.bash'
+    - sh -c 'go run ./cmd/teleport completion zsh > completions/teleport.zsh'
+    - sh -c 'go run ./cmd/teleport completion fish > completions/teleport.fish'
 
 builds:
   - id: teleport
@@ -25,7 +25,7 @@ builds:
 archives:
   - formats: [tar.gz]
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
-    files: [LICENSE, README.md, completions*]
+    files: [LICENSE, README.md, completions/*]
 
 checksum:
   name_template: checksums.txt
@@ -37,6 +37,8 @@ changelog:
 
 brews:
   - name: wp-teleport
+    directory: Formula
+    skip_upload: '{{ if .Env.HOMEBREW_TAP_TOKEN }}false{{ else }}true{{ end }}'
     repository:
       owner: cloak-labs
       name: homebrew-tap
@@ -53,8 +55,6 @@ brews:
       bash_completion.install "completions/teleport.bash" => "teleport"
       zsh_completion.install "completions/teleport.zsh" => "_teleport"
       fish_completion.install "completions/teleport.fish"
-    extra_files:
-      - source: completions/*
-
     test: |
-      system "#{bin}/teleport", "--version"
+      assert_match version.to_s, shell_output("#{bin}/teleport --version")
+      assert_match version.to_s, shell_output("#{bin}/wpt --version")
