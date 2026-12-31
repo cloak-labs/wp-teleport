@@ -18,7 +18,11 @@ RUN useradd -m -s /bin/bash wp \
  && echo 'AllowAgentForwarding yes' >> /etc/ssh/sshd_config
 
 USER wp
-RUN wp core download --path=/srv/wp --version=6.8
+# Fetch the exact fixture directly so builds don't depend on WP-CLI version discovery.
+RUN curl -fsSL --retry 4 -o /tmp/wordpress.tar.gz https://wordpress.org/wordpress-6.8.tar.gz \
+ && echo 'f7dbedc423ddb3f2f3e98e9140f1720bfd6d4a8f4873c85da2e62f6a078de10a  /tmp/wordpress.tar.gz' | sha256sum -c - \
+ && tar -xzf /tmp/wordpress.tar.gz -C /srv/wp --strip-components=1 \
+ && rm /tmp/wordpress.tar.gz
 USER root
 
 COPY setup.sh /usr/local/bin/tp-setup
